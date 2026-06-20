@@ -1,0 +1,24 @@
+services:
+  # Backend Node.js Service (with Java installed via Docker)
+  - type: web
+    name: java-visualizer-backend
+    env: docker
+    rootDir: server
+    plan: free
+    envVars:
+      - key: PORT
+        value: 3001
+
+  # Frontend React/Vite Service (Static Site)
+  - type: web
+    name: java-visualizer-frontend
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Inject the deployed backend URL into the frontend
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: java-visualizer-backend
+          envVarKey: RENDER_EXTERNAL_URL
